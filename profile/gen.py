@@ -113,6 +113,7 @@ def footer():
         return f'<path fill="{color}" fill-opacity="{op}" d="{a}"><animate attributeName="d" dur="{dur}s" repeatCount="indefinite" values="{a};{b};{a}"/></path>'
     body = (wave(ROYAL, "M0 70C200 30 400 110 600 70S1000 30 1200 70V150H0Z", "M0 80C200 110 400 30 600 80S1000 110 1200 60V150H0Z", 9, .75)
             + wave(GARNET, "M0 100C250 80 450 130 650 100S1000 80 1200 105V150H0Z", "M0 105C250 125 450 85 650 108S1000 125 1200 95V150H0Z", 7, .85)
+            + f'<rect x="440" y="14" width="320" height="30" rx="15" fill="{CARD}"/>'
             + text(600, 34, "✓ build passed · thanks for visiting", 14, BLUE, MONO, extra='text-anchor="middle"'))
     save("footer.svg", 1200, 150, "Thanks for visiting", body)
 
