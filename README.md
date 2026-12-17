@@ -51,9 +51,9 @@
 <img src="profile/title-activity.svg" width="440" alt="git log --stat" />
 
 <p align="center">
-  <img src="profile/stats.svg" width="100%" alt="221 public commits, last 12 months, 4 public repositories, 8 languages" />
-  <img src="profile/langs.svg" width="100%" alt="Top languages: Java, Python, HTML, TypeScript, CSS" />
-  <img src="profile/heatmap-3d.svg" width="100%" alt="Public commits over the last year in 3D" />
+  <img src="profile/stats.svg" width="100%" alt="Public commits, pull requests and issues in the last 12 months" />
+  <img src="profile/langs.svg" width="100%" alt="Top languages in public repositories" />
+  <img src="profile/heatmap-3d.svg" width="100%" alt="Public activity over the last year in 3D" />
 </p>
 
 <img src="profile/title-contact.svg" width="440" alt="./contact.sh" />

@@ -142,17 +142,30 @@ def activity():
             if len(commits) < 100: break
             page += 1
 
-    nums = [(sum(days.values()), "public commits, last 12 months"), (len(repos), "public repositories"), (len(langs), "languages")]
-    body = panel(880, 120)
+    year_ago = today - dt.timedelta(days=365)
+    totals = {"commit": sum(n for d, n in days.items() if d > year_ago)}
+    for kind in ("pr", "issue"):
+        totals[kind], page = 0, 1
+        while True:
+            found = get(f"search/issues?q=author:{USER}+type:{kind}+is:public+created:>={start}&per_page=100&page={page}")
+            for item in found["items"]:
+                d = dt.date.fromisoformat(item["created_at"][:10])
+                days[d] = days.get(d, 0) + 1
+                totals[kind] += d > year_ago
+            if len(found["items"]) < 100: break
+            page += 1
+
+    nums = [(totals["commit"], "commits"), (totals["pr"], "pull requests"), (totals["issue"], "issues")]
+    body = panel(880, 130) + text(28, 30, "PUBLIC ACTIVITY, LAST 12 MONTHS", 11, PINK, MONO, 700)
     for i, (n, label) in enumerate(nums):
-        body += text(147+i*293, 62, str(n), 40, PINK, SANS, 800, 'text-anchor="middle"')
-        body += text(147+i*293, 92, label, 13, MUTED, extra='text-anchor="middle"')
-    save("stats.svg", 880, 120, ", ".join(f"{n} {l}" for n, l in nums), body)
+        body += text(147+i*293, 80, str(n), 40, PINK, SANS, 800, 'text-anchor="middle"')
+        body += text(147+i*293, 108, label, 13, MUTED, extra='text-anchor="middle"')
+    save("stats.svg", 880, 130, "Public activity, last 12 months: " + ", ".join(f"{n} {l}" for n, l in nums), body)
 
     top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
     total = sum(langs.values()) or 1
     h = 70 + 34*len(top)
-    body = panel(880, h) + text(28, 38, "TOP LANGUAGES (notebooks excluded)", 11, PINK, MONO, 700)
+    body = panel(880, h) + text(28, 38, f"TOP LANGUAGES · {len(repos)} public repositories, {len(langs)} languages (notebooks excluded)", 11, PINK, MONO, 700)
     for i, (n, s) in enumerate(top):
         y, p = 66 + i*34, s/total
         body += (text(28, y+4, n, 13) + f'<rect x="170" y="{y-6}" width="600" height="10" rx="5" fill="{LINE}"/>'
@@ -161,7 +174,7 @@ def activity():
     save("langs.svg", 880, h, "Top languages: " + ", ".join(n for n, _ in top), body)
 
     peak = max(days.values(), default=1)
-    body = panel(880, 340) + text(28, 38, "PUBLIC COMMITS IN 3D", 11, PINK, MONO, 700)
+    body = panel(880, 340) + text(28, 38, "PUBLIC COMMITS, PULL REQUESTS AND ISSUES IN 3D", 11, PINK, MONO, 700)
     cells = sorted((w+d, w, d) for w in range(53) for d in range(7) if start + dt.timedelta(w*7+d) <= today)
     for _, w, d in cells:
         c = days.get(start + dt.timedelta(w*7+d), 0)
@@ -171,7 +184,7 @@ def activity():
         body += (f'<g class="up" style="animation-delay:{w*.025:.2f}s">'
                  f'<path d="M{x-6} {y-hh}v{hh}l6 3v{-hh}z" fill="{col}" opacity=".55"/><path d="M{x} {y+3-hh}v{hh}l6-3v{-hh}z" fill="{col}" opacity=".35"/>'
                  f'<path d="M{x-6} {y-hh}l6-3 6 3-6 3z" fill="{col}"/></g>')
-    save("heatmap-3d.svg", 880, 340, "Public commits over the last year in 3D", body)
+    save("heatmap-3d.svg", 880, 340, "Public commits, pull requests and issues over the last year in 3D", body)
 
 header()
 for slug, cmd in [("about", "whoami"), ("highlights", "tail -f highlights.log"), ("projects", "ls projects/"),
