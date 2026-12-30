@@ -28,10 +28,10 @@ Computer Science student working where technology meets sport: from match video 
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-toolkit-light.svg" /><img src="profile/chapter-toolkit.svg" width="340" alt="Toolkit" /></picture>
 
-- **Languages:** Python · Java · JavaScript · HTML · CSS
-- **Data and vision:** pandas · scikit-learn · Jupyter · Power BI · YOLO · BoT-SORT · K-Means
-- **Backend and apps:** FastAPI · Spring Boot · JavaFX · SQLite · Maven
-- **Tooling:** Git · GitHub Actions · PowerShell · Vercel
+- **Languages:** Python&nbsp;· Java&nbsp;· JavaScript&nbsp;· HTML&nbsp;· CSS
+- **Data and vision:** pandas&nbsp;· scikit&#8209;learn&nbsp;· Jupyter&nbsp;· Power&nbsp;BI&nbsp;· YOLO&nbsp;· BoT&#8209;SORT&nbsp;· K&#8209;Means
+- **Backend and apps:** FastAPI&nbsp;· Spring&nbsp;Boot&nbsp;· JavaFX&nbsp;· SQLite&nbsp;· Maven
+- **Tooling:** Git&nbsp;· GitHub&nbsp;Actions&nbsp;· PowerShell&nbsp;· Vercel
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-log-light.svg" /><img src="profile/chapter-log.svg" width="340" alt="Commit log" /></picture>
 

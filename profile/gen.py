@@ -48,7 +48,7 @@ def header():
                "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
         save(name, w, h, "Eduardo Marinho, Computer Science student in João Pessoa, Brazil", body, css)
     draw("header.svg", W, 420, PAD, 168, 96, 616, 61, 208, 312, 320, 22)
-    draw("header-m.svg", M, 300, 24, 104, 62, 281, 52, 124, 186, 218, 17.5)
+    draw("header-m.svg", M, 344, 24, 132, 62, 281, 46, 124, 186, 280, 21)
 
 def link(slug, label, w):
     """The transparent margin inside the image is the gap between buttons."""
@@ -85,23 +85,31 @@ def art_web():
     return s + (f'<path d="M-76-56H124" stroke="{GOLD}"/><path d="M-58-34H30M-58-18H4" stroke="{TXT}" stroke-width="5" stroke-linecap="round" stroke-opacity=".75"/>'
                 f'<path d="M-58 28C-16 28 0 2 36 6S84-20 106-28" fill="none" stroke="{EMBER}" stroke-width="2.5"/>')
 
+def balanced(s, width):
+    """Wrap in the fewest lines, then narrow the measure so no word is left alone on the last line."""
+    wrap = lambda w: textwrap.wrap(s.replace("Strike 2", "Strike\u00a02"), w, break_on_hyphens=False, break_long_words=False)
+    lines = len(wrap(width))
+    return wrap(next(w for w in range(1, width+1) if len(wrap(w)) == lines and max(map(len, wrap(w))) <= width))
+
 def project(slug, name, status, desc, facts, tags, art):
     title = f"{name} ({status}): {desc} " + ". ".join(facts) + ". Built with " + ", ".join(tags)
     grad = '<linearGradient id="r" x2="1" y2="1"><stop stop-color="#7a1820"/><stop offset="1" stop-color="#2a0c0f"/></linearGradient>'
-    def copy(x, right, y, wrap, size, step, rule, fact, fact_step):
-        out = text(x, y, name, 34, font=SERIF, extra='letter-spacing="-.4"') + text(right, y-1, status, 19.5, GOLD, ITALIC, extra='text-anchor="end"')
+    def copy(x, right, y, wrap, size, step, rule, fact, fact_step, fact_wrap, fact_gap, small):
+        out = text(x, y, name, 34, font=SERIF, extra='letter-spacing="-.4"') + text(right, y-1, status, small+3.5, GOLD, ITALIC, extra='text-anchor="end"')
         y += 34
-        for part in textwrap.wrap(desc, wrap, break_on_hyphens=False):
+        for part in balanced(desc, wrap):
             out += text(x, y, part, size); y += step
         y += rule - step
         out += f'<path d="M{x} {y+.5}H{right}" stroke="{LINE}"/>'
         y += 28
         for f in facts:
-            out += text(x, y, f, fact, MUTED); y += fact_step
-        y += 12
-        return out + text(x, y, " · ".join(tags), size-1, GOLD, weight=600), y
+            for part in balanced(f, fact_wrap):
+                out += text(x, y, part, fact, MUTED); y += fact_step
+            y += fact_gap
+        y += 12 - fact_gap/2
+        return out + text(x, y, " · ".join(tags), small, GOLD, weight=600), y
     # Desktop: drawing on the left, copy on the right.
-    inner, y = copy(336, W-32, 58, 62, 17, 24, 18, 16, 24)
+    inner, y = copy(336, W-32, 58, 62, 17, 24, 18, 16, 24, 99, 0, 16)
     h = 304
     assert y <= h-34, f"{slug} overflows: {y}"
     dy = (h - 34 - y) / 2      # centre shorter copy vertically
@@ -109,7 +117,7 @@ def project(slug, name, status, desc, facts, tags, art):
                           f'<rect width="304" height="{h}" fill="url(#r)"/></g><g transform="translate(152 {h/2})">{art}</g><g transform="translate(0 {dy:.1f})">{inner}</g>')
     save(f"project-{slug}.svg", W, h, title, body)
     # Phone: drawing on top.
-    inner, y = copy(24, M-24, 252, 44, 17, 24, 18, 16.4, 26)
+    inner, y = copy(24, M-24, 252, 39, 20, 27, 20, 19, 25, 41, 7, 18.5)
     h = y + 28
     body = panel(M, h) + (f'<clipPath id="c"><path d="M1 200V17A16 16 0 0 1 17 1H{M-17}A16 16 0 0 1 {M-1} 17V200Z"/></clipPath>{grad}<g clip-path="url(#c)">'
                           f'<rect width="{M}" height="200" fill="url(#r)"/></g><g transform="translate({M/2} 100)">{art}</g>{inner}')
@@ -117,7 +125,7 @@ def project(slug, name, status, desc, facts, tags, art):
 
 def footer():
     for name, w, h, size, sub, lines in [("footer.svg", W, 190, 56, 20, ["Open to conversations about technology in sport."]),
-                                         ("footer-m.svg", M, 190, 46, 18, ["Open to conversations", "about technology in sport."])]:
+                                         ("footer-m.svg", M, 194, 48, 20.5, ["Open to conversations", "about technology in sport."])]:
         body = (f'<radialGradient id="g" cx=".5" cy="1.1" r=".8"><stop stop-color="#7a1820"/><stop offset="1" stop-color="{BG}"/></radialGradient>'
                 f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g)" stroke="{LINE}"/>')
         y = h/2 + 4 - 12*(len(lines)-1)
@@ -170,14 +178,14 @@ def activity():
         streak = max(streak, run)
     nums = [(totals["commit"], "commits in a year"), (totals["pr"], "pull requests"), (len(repos), "public projects"), (streak, "days, best streak")]
     title = "Public activity, last 12 months: " + ", ".join(f"{n} {l}" for n, l in nums)
-    def stat(cx, y, i):
+    def stat(cx, y, i, size=18):
         n, label = nums[i]
         return (text(cx, y, str(n), 56, GOLD if i == 0 else TXT, SERIF, extra='text-anchor="middle"')
-                + text(cx, y+34, label, 18, MUTED, extra='text-anchor="middle"'))
+                + text(cx, y+34, label, size, MUTED, extra='text-anchor="middle"'))
     body = panel(W, 160) + f'<path d="M220.5 40V120M440.5 40V120M660.5 40V120" stroke="#573c38"/>'
     save("stats.svg", W, 160, title, body + "".join(stat(110+i*220, 84, i) for i in range(4)))
     body = panel(M, 270) + f'<path d="M215.5 28V242M24 135.5H406" stroke="#573c38"/>'
-    save("stats-m.svg", M, 270, title, body + "".join(stat(107.5+i%2*215, 72+i//2*134, i) for i in range(4)))
+    save("stats-m.svg", M, 270, title, body + "".join(stat(107.5+i%2*215, 72+i//2*134, i, 21) for i in range(4)))
 
     top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
     total = sum(langs.values()) or 1
@@ -197,16 +205,16 @@ def activity():
         x = PAD + i*138
         body += f'<circle cx="{x+6}" cy="125" r="6" fill="{c}"/>' + text(x+22, 131, n, 18) + text(x+22, 154, pct(n), 16, MUTED)
     save("langs.svg", W, 186, title, body)
-    h = 112 + 32*len(top)
-    body = panel(M, h) + text(24, 48, "Languages in public projects", 24, font=SERIF) + bar(24, 70, M-48)
+    h = 112 + 36*len(top)
+    body = panel(M, h) + text(24, 48, "Languages in public projects", 27, font=SERIF) + bar(24, 70, M-48)
     for i, ((n, s), c) in enumerate(zip(top, shades)):
-        y = 120 + i*32
-        body += f'<circle cx="30" cy="{y-6}" r="6" fill="{c}"/>' + text(48, y, n, 18) + text(M-24, y, pct(n), 17, MUTED, extra='text-anchor="end"')
+        y = 124 + i*36
+        body += f'<circle cx="30" cy="{y-6}" r="6" fill="{c}"/>' + text(48, y, n, 21) + text(M-24, y, pct(n), 20, MUTED, extra='text-anchor="end"')
     save("langs-m.svg", M, h, title, body)
 
     peak = max(days.values(), default=1)
-    def heatmap(name, w, h, weeks, heading, tx, ty, x0, y0):
-        body = panel(w, h) + text(tx, ty, heading, 24, font=SERIF)
+    def heatmap(name, w, h, weeks, heading, tx, ty, x0, y0, size=24):
+        body = panel(w, h) + text(tx, ty, heading, size, font=SERIF)
         cells = sorted((k+d, k, d) for k in range(weeks) for d in range(7) if start + dt.timedelta((53-weeks+k)*7+d) <= today)
         for _, k, d in cells:
             c = days.get(start + dt.timedelta((53-weeks+k)*7+d), 0)
@@ -218,7 +226,7 @@ def activity():
                      f'<path d="M{x-6} {y-hh:.1f}l6-3 6 3-6 3z" fill="{col}"/>')
         save(name, w, h, "Public commits, pull requests and issues, day by day in 3D", body)
     heatmap("heatmap-3d.svg", W, 330, 53, "Commits, pull requests and issues, day by day", PAD, 56, 100, 122)
-    heatmap("heatmap-3d-m.svg", M, 264, 24, "Day by day, last 24 weeks", 24, 48, 78, 122)
+    heatmap("heatmap-3d-m.svg", M, 264, 24, "Day by day, last 24 weeks", 24, 48, 78, 122, 27)
 
 header(); footer()
 for slug, label, w in [("linkedin", "LinkedIn", 128), ("instagram", "Instagram", 128), ("demo", "TaticAnalytics demo", 204)]:
