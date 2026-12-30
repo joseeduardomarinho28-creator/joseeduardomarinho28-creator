@@ -132,7 +132,7 @@ def project(n, slug, name, status, desc, tags, art, stats):
     body = panel(M, 494) + cover(20, 20, M-40, 162, .88) + caps(24, 222, kicker, 15.5, GOLD, weight=700) + text(23, 264, name, 38, font=SERIF, extra='letter-spacing="-.5"')
     for i, part in enumerate(balanced(desc, 40)):
         body += text(24, 296+i*26, part, 19.5, MUTED)
-    body += chips(24, 368, tags, 16.5) + facts(stats, 14, 446, 134, 27, 14.5, 26)
+    body += chips(24, 368, tags, 15.8) + facts(stats, 14, 446, 134, 27, 14.5, 26)
     save(f"project-{slug}-m.svg", M, 494, title, body)
 
 def footer():
