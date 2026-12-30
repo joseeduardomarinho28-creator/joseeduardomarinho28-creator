@@ -34,20 +34,25 @@ Computer Science student working where technology meets sport: from match video 
 
 <picture><source media="(max-width: 700px)" srcset="profile/chapter-toolkit-m.svg" /><img src="profile/chapter-toolkit.svg" width="100%" alt="03 Toolkit" /></picture>
 
-<p align="center"><strong>Languages</strong><br />
-<img src="https://skillicons.dev/icons?i=py,java,js,html,css&theme=dark" alt="Python, Java, JavaScript, HTML and CSS" /></p>
+<h4 align="center">Languages</h4>
 
-<p align="center"><strong>Data and vision</strong><br />
-<img src="profile/tools-data.svg" alt="scikit-learn, pandas, Jupyter and Power BI" /></p>
+<p align="center"><img src="https://skillicons.dev/icons?i=py,java,js,html,css&theme=dark" alt="Python, Java, JavaScript, HTML and CSS" /></p>
 
-<p align="center"><strong>Backend and apps</strong><br />
-<img src="https://skillicons.dev/icons?i=spring,fastapi,sqlite,maven&theme=dark" alt="Spring Boot, FastAPI, SQLite and Maven" /></p>
+<h4 align="center">Data and vision</h4>
 
-<p align="center"><strong>Tooling</strong><br />
-<img src="https://skillicons.dev/icons?i=git,github,githubactions,powershell,vercel,vscode&theme=dark" alt="Git, GitHub, GitHub Actions, PowerShell, Vercel and VS Code" /></p>
+<p align="center"><img src="profile/tools-data.svg" alt="scikit-learn, pandas, Jupyter and Power BI" /></p>
 
-<p align="center"><strong>Also in use</strong><br />
-JavaFX · YOLO · BoT&#8209;SORT · K&#8209;Means</p>
+<h4 align="center">Backend and apps</h4>
+
+<p align="center"><img src="https://skillicons.dev/icons?i=spring,fastapi,sqlite,maven&theme=dark" alt="Spring Boot, FastAPI, SQLite and Maven" /></p>
+
+<h4 align="center">Tooling</h4>
+
+<p align="center"><img src="https://skillicons.dev/icons?i=git,github,githubactions,powershell,vercel,vscode&theme=dark" alt="Git, GitHub, GitHub Actions, PowerShell, Vercel and VS Code" /></p>
+
+<h4 align="center">Also in use</h4>
+
+<p align="center">JavaFX · YOLO · BoT&#8209;SORT · K&#8209;Means</p>
 
 <picture><source media="(max-width: 700px)" srcset="profile/chapter-log-m.svg" /><img src="profile/chapter-log.svg" width="100%" alt="04 Commit log" /></picture>
 
