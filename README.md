@@ -8,7 +8,7 @@
 
 <picture><source media="(max-width: 700px)" srcset="profile/stats-m.svg" /><img src="profile/stats.svg" width="100%" alt="Public commits, pull requests, projects and longest streak in the last 12 months" /></picture>
 
-<img src="profile/chapter-about.svg" width="340" alt="About" />
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-about-light.svg" /><img src="profile/chapter-about.svg" width="340" alt="About" /></picture>
 
 Computer Science student working where technology meets sport: from match video to player data, and from scouting to CS2 stats. I learn by building projects end to end.
 
@@ -16,7 +16,7 @@ Computer Science student working where technology meets sport: from match video 
 - **Researching:** football scouting and the limits of efficiency metrics
 - **Main languages:** Python and Java
 
-<img src="profile/chapter-work.svg" width="340" alt="Selected work" />
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-work-light.svg" /><img src="profile/chapter-work.svg" width="340" alt="Selected work" /></picture>
 
 <a href="https://github.com/joseeduardomarinho28-creator/TaticAnalytics"><picture><source media="(max-width: 700px)" srcset="profile/project-tatic-m.svg" /><img src="profile/project-tatic.svg" width="100%" alt="TaticAnalytics: Windows desktop app for football tracking data: distance, top speed, heatmaps and estimated possession. Java, JavaFX, Spring Boot and Python." /></picture></a>
 
@@ -26,20 +26,20 @@ Computer Science student working where technology meets sport: from match video 
 
 <a href="https://github.com/joseeduardomarinho28-creator/tech4sports-lp-alpha"><picture><source media="(max-width: 700px)" srcset="profile/project-tech4sports-m.svg" /><img src="profile/project-tech4sports.svg" width="100%" alt="tech4sports: website for a community about technology applied to sports. HTML, CSS and JavaScript." /></picture></a>
 
-<img src="profile/chapter-toolkit.svg" width="340" alt="Toolkit" />
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-toolkit-light.svg" /><img src="profile/chapter-toolkit.svg" width="340" alt="Toolkit" /></picture>
 
 - **Languages:** Python · Java · JavaScript · HTML · CSS
 - **Data and vision:** pandas · scikit-learn · Jupyter · Power BI · YOLO · BoT-SORT · K-Means
 - **Backend and apps:** FastAPI · Spring Boot · JavaFX · SQLite · Maven
 - **Tooling:** Git · GitHub Actions · PowerShell · Vercel
 
-<img src="profile/chapter-log.svg" width="340" alt="Commit log" />
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-log-light.svg" /><img src="profile/chapter-log.svg" width="340" alt="Commit log" /></picture>
 
 <picture><source media="(max-width: 700px)" srcset="profile/heatmap-3d-m.svg" /><img src="profile/heatmap-3d.svg" width="100%" alt="Public activity over the last year in 3D" /></picture>
 
 <picture><source media="(max-width: 700px)" srcset="profile/langs-m.svg" /><img src="profile/langs.svg" width="100%" alt="Top languages in public repositories" /></picture>
 
-<img src="profile/chapter-connect.svg" width="340" alt="Connect" />
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/chapter-connect-light.svg" /><img src="profile/chapter-connect.svg" width="340" alt="Connect" /></picture>
 
 <a href="https://www.linkedin.com/in/eduardo-marinho-5430b030b/">LinkedIn</a> · <a href="https://www.instagram.com/_eeduardosilvaa/">Instagram</a> · <a href="https://github.com/joseeduardomarinho28-creator?tab=repositories">Repositories</a>
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 USER = "joseeduardomarinho28-creator"
 OUT = Path(__file__).parent
-BG, LINE, TXT, MUTED = "#0f0b0b", "#3b2523", "#f6ede1", "#b9a79b"
+BG, LINE, TXT, MUTED = "#0f0b0b", "#3b2523", "#f6ede1", "#c6b5a9"
 RED, DEEP, EMBER, GOLD = "#b4232d", "#4a1015", "#ec6a5e", "#e0b35c"     # EMBER is the red that stays readable as text
 SERIF, ITALIC, SANS = "Display,Georgia,serif", "DisplayItalic,Georgia,serif", "Text,'Segoe UI',Arial,sans-serif"
 FONTS = {"Display": "serif", "DisplayItalic": "serif-italic", "Text": "sans"}  # avoid CSS generic names: "Serif" would match serif
@@ -48,7 +48,7 @@ def header():
                "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
         save(name, w, h, "Eduardo Marinho, Computer Science student in João Pessoa, Brazil", body, css)
     draw("header.svg", W, 420, PAD, 168, 96, 616, 61, 208, 312, 320, 22)
-    draw("header-m.svg", M, 300, 24, 104, 62, 274, 52, 124, 186, 218, 17)
+    draw("header-m.svg", M, 300, 24, 104, 62, 281, 52, 124, 186, 218, 17.5)
 
 def link(slug, label, w):
     """The transparent margin inside the image is the gap between buttons."""
@@ -56,9 +56,10 @@ def link(slug, label, w):
     save(f"link-{slug}.svg", w+12, 52, label, body)
 
 def chapter(n, slug, name):
-    """No panel and no background: both colours pass 3:1 on GitHub's light and dark pages."""
-    body = text(0, 62, str(n), 40, "#ad7f2c", ITALIC) + text(34, 62, name, 40, "#d4474b", SERIF, extra='letter-spacing="-.6"')
-    save(f"chapter-{slug}.svg", 340, 76, name, body)
+    """No panel or background, so each GitHub theme gets its own colours; the README picks one with <picture>."""
+    for suffix, num, title in [("", "#cf9f45", "#e0565a"), ("-light", "#8a5f18", "#a51d2d")]:
+        body = text(0, 62, str(n), 40, num, ITALIC) + text(34, 62, name, 40, title, SERIF, extra='letter-spacing="-.6"')
+        save(f"chapter-{slug}{suffix}.svg", 340, 76, name, body)
 
 # Abstract cover drawings centred on 0,0 in a 260 x 160 box. They illustrate the subject and carry no data.
 def art_tatic():
@@ -87,8 +88,8 @@ def art_web():
 def project(slug, name, status, desc, facts, tags, art):
     title = f"{name} ({status}): {desc} " + ". ".join(facts) + ". Built with " + ", ".join(tags)
     grad = '<linearGradient id="r" x2="1" y2="1"><stop stop-color="#7a1820"/><stop offset="1" stop-color="#2a0c0f"/></linearGradient>'
-    def copy(x, right, y, wrap, size, step, rule):
-        out = text(x, y, name, 34, font=SERIF, extra='letter-spacing="-.4"') + text(right, y-1, status, 18, GOLD, ITALIC, extra='text-anchor="end"')
+    def copy(x, right, y, wrap, size, step, rule, fact, fact_step):
+        out = text(x, y, name, 34, font=SERIF, extra='letter-spacing="-.4"') + text(right, y-1, status, 19.5, GOLD, ITALIC, extra='text-anchor="end"')
         y += 34
         for part in textwrap.wrap(desc, wrap, break_on_hyphens=False):
             out += text(x, y, part, size); y += step
@@ -96,11 +97,11 @@ def project(slug, name, status, desc, facts, tags, art):
         out += f'<path d="M{x} {y+.5}H{right}" stroke="{LINE}"/>'
         y += 28
         for f in facts:
-            out += text(x, y, f, size-1, MUTED); y += step
+            out += text(x, y, f, fact, MUTED); y += fact_step
         y += 12
         return out + text(x, y, " · ".join(tags), size-1, GOLD, weight=600), y
     # Desktop: drawing on the left, copy on the right.
-    inner, y = copy(336, W-32, 58, 62, 17, 24, 18)
+    inner, y = copy(336, W-32, 58, 62, 17, 24, 18, 16, 24)
     h = 304
     assert y <= h-34, f"{slug} overflows: {y}"
     dy = (h - 34 - y) / 2      # centre shorter copy vertically
@@ -108,18 +109,20 @@ def project(slug, name, status, desc, facts, tags, art):
                           f'<rect width="304" height="{h}" fill="url(#r)"/></g><g transform="translate(152 {h/2})">{art}</g><g transform="translate(0 {dy:.1f})">{inner}</g>')
     save(f"project-{slug}.svg", W, h, title, body)
     # Phone: drawing on top.
-    inner, y = copy(24, M-24, 252, 46, 17, 24, 18)
+    inner, y = copy(24, M-24, 252, 44, 17, 24, 18, 16.4, 26)
     h = y + 28
     body = panel(M, h) + (f'<clipPath id="c"><path d="M1 200V17A16 16 0 0 1 17 1H{M-17}A16 16 0 0 1 {M-1} 17V200Z"/></clipPath>{grad}<g clip-path="url(#c)">'
                           f'<rect width="{M}" height="200" fill="url(#r)"/></g><g transform="translate({M/2} 100)">{art}</g>{inner}')
     save(f"project-{slug}-m.svg", M, h, title, body)
 
 def footer():
-    for name, w, h, size, sub in [("footer.svg", W, 190, 56, 20), ("footer-m.svg", M, 160, 44, 17)]:
+    for name, w, h, size, sub, lines in [("footer.svg", W, 190, 56, 20, ["Open to conversations about technology in sport."]),
+                                         ("footer-m.svg", M, 190, 46, 18, ["Open to conversations", "about technology in sport."])]:
         body = (f'<radialGradient id="g" cx=".5" cy="1.1" r=".8"><stop stop-color="#7a1820"/><stop offset="1" stop-color="{BG}"/></radialGradient>'
                 f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g)" stroke="{LINE}"/>')
-        body += text(w/2, h/2+4, "Eduardo Marinho", size, GOLD, ITALIC, extra='text-anchor="middle" letter-spacing="-.8"')
-        body += text(w/2, h/2+44, "Open to conversations about technology in sport.", sub, extra='text-anchor="middle"')
+        y = h/2 + 4 - 12*(len(lines)-1)
+        body += text(w/2, y, "Eduardo Marinho", size, GOLD, ITALIC, extra='text-anchor="middle" letter-spacing="-.8"')
+        body += "".join(text(w/2, y+40+i*25, line, sub, extra='text-anchor="middle"') for i, line in enumerate(lines))
         save(name, w, h, "Eduardo Marinho. Open to conversations about technology in sport.", body)
 
 def get(path, payload=None):
@@ -171,31 +174,34 @@ def activity():
         n, label = nums[i]
         return (text(cx, y, str(n), 56, GOLD if i == 0 else TXT, SERIF, extra='text-anchor="middle"')
                 + text(cx, y+34, label, 18, MUTED, extra='text-anchor="middle"'))
-    body = panel(W, 160) + f'<path d="M220.5 40V120M440.5 40V120M660.5 40V120" stroke="{LINE}"/>'
+    body = panel(W, 160) + f'<path d="M220.5 40V120M440.5 40V120M660.5 40V120" stroke="#573c38"/>'
     save("stats.svg", W, 160, title, body + "".join(stat(110+i*220, 84, i) for i in range(4)))
-    body = panel(M, 270) + f'<path d="M215.5 28V242M24 135.5H406" stroke="{LINE}"/>'
+    body = panel(M, 270) + f'<path d="M215.5 28V242M24 135.5H406" stroke="#573c38"/>'
     save("stats-m.svg", M, 270, title, body + "".join(stat(107.5+i%2*215, 72+i//2*134, i) for i in range(4)))
 
     top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
     total = sum(langs.values()) or 1
-    shades = [GOLD, RED, TXT, EMBER, "#8a6a35"]
+    if len(langs) > 5: top.append(("Other", total - sum(s for _, s in top)))
+    shades = [GOLD, RED, TXT, EMBER, "#8a6a35", "#7d625a"]
     title = "Languages in public projects, notebooks excluded: " + ", ".join(f"{n} {s/total:.0%}" for n, s in top)
     def bar(x, y, width):
         out = f'<clipPath id="c"><rect x="{x}" y="{y}" width="{width}" height="14" rx="7"/></clipPath><g clip-path="url(#c)"><rect x="{x}" y="{y}" width="{width}" height="14" fill="{LINE}"/>'
         for (n, s), c in zip(top, shades):
             out += f'<rect x="{x:.1f}" y="{y}" width="{max(2, width*s/total-2):.1f}" height="14" fill="{c}"/>'; x += width*s/total
         return out + '</g>'
-    pct = lambda s: f"{s/total:.0%}" if s/total >= .01 else "<1%"
+    share = {n: int(100*s/total) for n, s in top}                 # largest remainder, so the labels add up to 100
+    for n, s in sorted(top, key=lambda kv: -(100*kv[1]/total % 1))[:100 - sum(share.values())]: share[n] += 1
+    pct = lambda n: f"{share[n]}%" if share[n] else "<1%"
     body = panel(W, 186) + text(PAD, 56, "Languages in public projects", 24, font=SERIF) + bar(PAD, 80, W-2*PAD)
     for i, ((n, s), c) in enumerate(zip(top, shades)):
-        x = PAD + i*165
-        body += f'<circle cx="{x+6}" cy="125" r="6" fill="{c}"/>' + text(x+22, 131, n, 18) + text(x+22, 154, pct(s), 16, MUTED)
+        x = PAD + i*138
+        body += f'<circle cx="{x+6}" cy="125" r="6" fill="{c}"/>' + text(x+22, 131, n, 18) + text(x+22, 154, pct(n), 16, MUTED)
     save("langs.svg", W, 186, title, body)
     h = 112 + 32*len(top)
     body = panel(M, h) + text(24, 48, "Languages in public projects", 24, font=SERIF) + bar(24, 70, M-48)
     for i, ((n, s), c) in enumerate(zip(top, shades)):
         y = 120 + i*32
-        body += f'<circle cx="30" cy="{y-6}" r="6" fill="{c}"/>' + text(48, y, n, 18) + text(M-24, y, pct(s), 17, MUTED, extra='text-anchor="end"')
+        body += f'<circle cx="30" cy="{y-6}" r="6" fill="{c}"/>' + text(48, y, n, 18) + text(M-24, y, pct(n), 17, MUTED, extra='text-anchor="end"')
     save("langs-m.svg", M, h, title, body)
 
     peak = max(days.values(), default=1)
@@ -207,7 +213,7 @@ def activity():
             x, y = x0 + k*14 - d*8, y0 + k*2.2 + d*9
             level = (c/peak)**.5
             hh = 3 + level*58 if c else 2
-            col = LINE if not c else RED if level < .45 else EMBER if level < .75 else GOLD
+            col = "#6a4a45" if not c else RED if level < .45 else EMBER if level < .75 else GOLD
             body += (f'<path d="M{x-6} {y-hh:.1f}v{hh:.1f}l6 3v{-hh:.1f}z" fill="{col}" opacity=".6"/><path d="M{x} {y+3-hh:.1f}v{hh:.1f}l6-3v{-hh:.1f}z" fill="{col}" opacity=".35"/>'
                      f'<path d="M{x-6} {y-hh:.1f}l6-3 6 3-6 3z" fill="{col}"/>')
         save(name, w, h, "Public commits, pull requests and issues, day by day in 3D", body)
