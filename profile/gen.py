@@ -27,81 +27,100 @@ def save(name, w, h, title, body, css=""):
 def panel(w, h, rx=16):
     return f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="{rx}" fill="{BG}" stroke="{LINE}"/>'
 
+# Every wide image has a "-m" twin drawn for phones; the README picks one with <picture>.
+W, M, PAD = 880, 430, 40      # desktop width, phone width, desktop inner margin
+
 def header():
-    w, h = 880, 420
-    arch = lambda x, y, aw, ah: f"M{x} {y+ah}V{y+aw/2}A{aw/2} {aw/2} 0 0 1 {x+aw} {y+aw/2}V{y+ah}"
-    body = ('<defs><radialGradient id="g" cx=".82" cy=".3" r=".75"><stop stop-color="#8d1a23"/><stop offset=".5" stop-color="#3a0f13"/>'
-            f'<stop offset="1" stop-color="{BG}"/></radialGradient><clipPath id="a"><path d="{arch(604, 58, 208, 312)}Z"/></clipPath></defs>'
-            f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g)" stroke="{LINE}"/>')
-    body += text(52, 158, "Eduardo", 88, font=SERIF, extra='letter-spacing="-1.5"')
-    body += text(52, 244, "Marinho", 88, GOLD, ITALIC, extra='letter-spacing="-1.5"')
-    body += text(56, 306, "Computer Science student", 26, weight=600)
-    body += text(56, 342, "João Pessoa, Brazil", 23, MUTED)
-    body += f'<image href="data:image/jpeg;base64,{b64("portrait.jpg")}" x="604" y="58" width="208" height="312" clip-path="url(#a)" preserveAspectRatio="xMidYMid slice"/>'
-    body += f'<path d="{arch(604, 58, 208, 312)}Z" fill="none" stroke="{GOLD}" stroke-width="2"/>'
-    body += f'<path class="draw" pathLength="1" d="{arch(588, 42, 240, 328)}" fill="none" stroke="{GOLD}" stroke-opacity=".55"/>'
-    css = ("@media (prefers-reduced-motion:no-preference){.draw{stroke-dasharray:1;animation:draw 2.4s cubic-bezier(.16,1,.3,1) both}}"
-           "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
-    save("header.svg", w, h, "Eduardo Marinho, Computer Science student in João Pessoa, Brazil", body, css)
+    def draw(name, w, h, tx, base, size, ax, ay, aw, ah, sub, subsize):
+        arch = lambda x, y, aw, ah: f"M{x} {y+ah}V{y+aw/2}A{aw/2} {aw/2} 0 0 1 {x+aw} {y+aw/2}V{y+ah}"
+        gap = aw * .075
+        body = (f'<defs><radialGradient id="g" cx="{(ax+aw/2)/w:.2f}" cy=".35" r=".72"><stop stop-color="#8d1a23"/><stop offset=".5" stop-color="#3a0f13"/>'
+                f'<stop offset="1" stop-color="{BG}"/></radialGradient><clipPath id="a"><path d="{arch(ax, ay, aw, ah)}Z"/></clipPath></defs>'
+                f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g)" stroke="{LINE}"/>')
+        body += text(tx, base, "Eduardo", size, font=SERIF, extra=f'letter-spacing="{-size*.02:.1f}"')
+        body += text(tx, base+size*.96, "Marinho", size, GOLD, ITALIC, extra=f'letter-spacing="{-size*.02:.1f}"')
+        body += text(tx+2, sub, "Computer Science student", subsize, weight=600)
+        body += text(tx+2, sub+subsize*1.5, "João Pessoa, Brazil", subsize, MUTED)
+        body += f'<image href="data:image/jpeg;base64,{b64("portrait.jpg")}" x="{ax}" y="{ay}" width="{aw}" height="{ah}" clip-path="url(#a)" preserveAspectRatio="xMidYMid slice"/>'
+        body += f'<path d="{arch(ax, ay, aw, ah)}Z" fill="none" stroke="{GOLD}" stroke-width="2"/>'
+        body += f'<path class="draw" pathLength="1" d="{arch(ax-gap, ay-gap, aw+2*gap, ah+gap)}" fill="none" stroke="{GOLD}" stroke-opacity=".55"/>'
+        css = ("@media (prefers-reduced-motion:no-preference){.draw{stroke-dasharray:1;animation:draw 2.4s cubic-bezier(.16,1,.3,1) both}}"
+               "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
+        save(name, w, h, "Eduardo Marinho, Computer Science student in João Pessoa, Brazil", body, css)
+    draw("header.svg", W, 420, PAD, 168, 96, 616, 61, 208, 312, 320, 22)
+    draw("header-m.svg", M, 300, 24, 104, 62, 274, 52, 124, 186, 218, 17)
 
-def link(slug, label):
-    w = 200
-    body = f'<rect x="1" y="1" width="{w-2}" height="46" rx="8" fill="{DEEP}" stroke="{GOLD}"/>' + text(w/2, 30, label, 17, TXT, weight=600, extra='text-anchor="middle"')
-    save(f"link-{slug}.svg", w, 48, label, body)
+def link(slug, label, w):
+    """The transparent margin inside the image is the gap between buttons."""
+    body = f'<rect x="6.5" y="4.5" width="{w-1}" height="43" rx="8" fill="{DEEP}" stroke="{GOLD}"/>' + text(6+w/2, 31.5, label, 16, weight=600, extra='text-anchor="middle"')
+    save(f"link-{slug}.svg", w+12, 52, label, body)
 
-def chapter(n, slug, name, line):
-    body = panel(880, 118) + text(40, 78, f"{n:02d}", 46, GOLD, ITALIC) + text(118, 78, name, 46, font=SERIF, extra='letter-spacing="-.5"')
-    body += text(840, 74, line, 24, MUTED, ITALIC, extra='text-anchor="end"')
-    save(f"chapter-{slug}.svg", 880, 118, f"{n:02d} {name}: {line}", body)
+def chapter(n, slug, name):
+    """No panel and no background: both colours pass 3:1 on GitHub's light and dark pages."""
+    body = text(0, 62, str(n), 40, "#ad7f2c", ITALIC) + text(34, 62, name, 40, "#d4474b", SERIF, extra='letter-spacing="-.6"')
+    save(f"chapter-{slug}.svg", 340, 76, name, body)
 
-# Abstract cover drawings, one per project. They illustrate the subject and carry no data.
+# Abstract cover drawings centred on 0,0 in a 260 x 160 box. They illustrate the subject and carry no data.
 def art_tatic():
-    s = f'<g fill="none" stroke="{TXT}" stroke-opacity=".3"><path d="M45 16H385V124H45ZM215 16V124M45 42H90V98H45M385 42H340V98H385"/><circle cx="215" cy="70" r="24"/></g>'
-    for d, x, y in [("M70 110C120 60 160 120 232 52", 232, 52), ("M120 30C170 40 210 100 300 88", 300, 88), ("M250 114C290 110 300 40 362 34", 362, 34)]:
-        s += f'<path d="{d}" fill="none" stroke="{GOLD}" stroke-width="2"/><circle cx="{x}" cy="{y}" r="5" fill="{GOLD}"/>'
+    s = f'<g fill="none" stroke="{TXT}" stroke-opacity=".32"><path d="M-125-78H125V78H-125ZM0-78V78M-125-40H-88V40H-125M125-40H88V40H125"/><circle r="26"/></g>'
+    for d, x, y in [("M-104 56C-60-20-30 70 22-24", 22, -24), ("M-70-54C-20-50 10 44 74 24", 74, 24), ("M34 60C74 54 60-46 108-52", 108, -52)]:
+        s += f'<path d="{d}" fill="none" stroke="{GOLD}" stroke-width="2"/><circle cx="{x}" cy="{y}" r="5.5" fill="{GOLD}"/>'
     return s
 
 def art_scouting():
-    r, s = random.Random(7), f'<path d="M45 16V124H385" fill="none" stroke="{TXT}" stroke-opacity=".35"/>'
-    for cx, cy, color in [(125, 92, TXT), (215, 72, EMBER), (318, 46, GOLD)]:
-        s += "".join(f'<circle cx="{r.gauss(cx, 23):.0f}" cy="{min(116, max(20, r.gauss(cy, 11))):.0f}" r="4" fill="{color}" fill-opacity=".85"/>' for _ in range(15))
+    r, s = random.Random(7), f'<path d="M-120-78V78H125" fill="none" stroke="{TXT}" stroke-opacity=".4"/>'
+    for cx, cy, color in [(-72, 42, TXT), (0, 4, EMBER), (74, -40, GOLD)]:
+        s += "".join(f'<circle cx="{r.gauss(cx, 19):.0f}" cy="{min(68, max(-74, r.gauss(cy, 14))):.0f}" r="4.5" fill="{color}" fill-opacity=".85"/>' for _ in range(13))
     return s
 
 def art_cs2():
     r = random.Random(4)
-    s = "".join(f'<circle cx="215" cy="70" r="{q}" fill="none" stroke="{TXT}" stroke-opacity="{o}"/>' for q, o in [(20, .5), (42, .32), (66, .2), (96, .14)])
-    s += f'<path d="M215 14V56M215 84V126M120 70H201M229 70H310" stroke="{GOLD}" stroke-width="2"/>'
-    return s + "".join(f'<circle cx="{r.gauss(215, 26):.0f}" cy="{r.gauss(70, 15):.0f}" r="3.5" fill="{EMBER}"/>' for _ in range(12))
+    s = "".join(f'<circle r="{q}" fill="none" stroke="{TXT}" stroke-opacity="{o}"/>' for q, o in [(22, .5), (48, .34), (76, .22)])
+    s += f'<path d="M0-78V-16M0 16V78M-78 0H-16M16 0H78" stroke="{GOLD}" stroke-width="2"/>'
+    return s + "".join(f'<circle cx="{r.gauss(0, 22):.0f}" cy="{r.gauss(0, 20):.0f}" r="4" fill="{EMBER}"/>' for _ in range(12))
 
 def art_web():
-    s = ""
-    for i, x in enumerate([60, 105, 150]):
-        s += f'<rect x="{x}" y="{42-i*13}" width="220" height="130" rx="8" fill="{DEEP}" stroke="{GOLD if i == 2 else TXT}" stroke-opacity="{[.25, .45, 1][i]}"/>'
-    return s + (f'<path d="M150 34H370" stroke="{GOLD}"/><path d="M168 58H270M168 74H240" stroke="{TXT}" stroke-width="5" stroke-linecap="round" stroke-opacity=".75"/>'
-                f'<path d="M168 122C220 122 240 92 280 96S330 66 354 58" fill="none" stroke="{EMBER}" stroke-width="2.5"/>')
+    s = "".join(f'<rect x="{-124+i*24}" y="{-46-i*16}" width="200" height="124" rx="8" fill="{DEEP}" stroke="{GOLD if i == 2 else TXT}" stroke-opacity="{[.28, .5, 1][i]}"/>' for i in range(3))
+    return s + (f'<path d="M-76-56H124" stroke="{GOLD}"/><path d="M-58-34H30M-58-18H4" stroke="{TXT}" stroke-width="5" stroke-linecap="round" stroke-opacity=".75"/>'
+                f'<path d="M-58 28C-16 28 0 2 36 6S84-20 106-28" fill="none" stroke="{EMBER}" stroke-width="2.5"/>')
 
 def project(slug, name, status, desc, facts, tags, art):
-    w, h = 430, 462
-    body = panel(w, h) + (f'<clipPath id="c"><path d="M1 140V17A16 16 0 0 1 17 1H413A16 16 0 0 1 429 17V140Z"/></clipPath>'
-                          f'<linearGradient id="r" x2="1" y2="1"><stop stop-color="#7a1820"/><stop offset="1" stop-color="#2a0c0f"/></linearGradient>'
-                          f'<g clip-path="url(#c)"><rect width="{w}" height="140" fill="url(#r)"/>{art}</g>')
-    body += text(26, 188, name, 32, font=SERIF, extra='letter-spacing="-.3"') + text(404, 186, status, 17, GOLD, ITALIC, extra='text-anchor="end"')
-    y = 218
-    for part in textwrap.wrap(desc, 50):
-        body += text(26, y, part, 15.5); y += 22
-    assert y <= 286, f"{slug} description overflows"
-    body += f'<path d="M26 290H404" stroke="{LINE}"/>'
-    for i, f in enumerate(facts):
-        body += text(26, 318+i*25, f, 14.5, MUTED)
-    body += f'<path d="M26 412H404" stroke="{LINE}"/>' + text(26, 440, " · ".join(tags), 14.5, GOLD, weight=600)
-    save(f"project-{slug}.svg", w, h, f"{name} ({status}): {desc} " + ". ".join(facts) + ". Built with " + ", ".join(tags), body)
+    title = f"{name} ({status}): {desc} " + ". ".join(facts) + ". Built with " + ", ".join(tags)
+    grad = '<linearGradient id="r" x2="1" y2="1"><stop stop-color="#7a1820"/><stop offset="1" stop-color="#2a0c0f"/></linearGradient>'
+    def copy(x, right, y, wrap, size, step, rule):
+        out = text(x, y, name, 34, font=SERIF, extra='letter-spacing="-.4"') + text(right, y-1, status, 18, GOLD, ITALIC, extra='text-anchor="end"')
+        y += 34
+        for part in textwrap.wrap(desc, wrap, break_on_hyphens=False):
+            out += text(x, y, part, size); y += step
+        y += rule - step
+        out += f'<path d="M{x} {y+.5}H{right}" stroke="{LINE}"/>'
+        y += 28
+        for f in facts:
+            out += text(x, y, f, size-1, MUTED); y += step
+        y += 12
+        return out + text(x, y, " · ".join(tags), size-1, GOLD, weight=600), y
+    # Desktop: drawing on the left, copy on the right.
+    inner, y = copy(336, W-32, 58, 62, 17, 24, 18)
+    h = 304
+    assert y <= h-34, f"{slug} overflows: {y}"
+    dy = (h - 34 - y) / 2      # centre shorter copy vertically
+    body = panel(W, h) + (f'<clipPath id="c"><path d="M304 1H17A16 16 0 0 0 1 17V{h-17}A16 16 0 0 0 17 {h-1}H304Z"/></clipPath>{grad}<g clip-path="url(#c)">'
+                          f'<rect width="304" height="{h}" fill="url(#r)"/></g><g transform="translate(152 {h/2})">{art}</g><g transform="translate(0 {dy:.1f})">{inner}</g>')
+    save(f"project-{slug}.svg", W, h, title, body)
+    # Phone: drawing on top.
+    inner, y = copy(24, M-24, 252, 46, 17, 24, 18)
+    h = y + 28
+    body = panel(M, h) + (f'<clipPath id="c"><path d="M1 200V17A16 16 0 0 1 17 1H{M-17}A16 16 0 0 1 {M-1} 17V200Z"/></clipPath>{grad}<g clip-path="url(#c)">'
+                          f'<rect width="{M}" height="200" fill="url(#r)"/></g><g transform="translate({M/2} 100)">{art}</g>{inner}')
+    save(f"project-{slug}-m.svg", M, h, title, body)
 
 def footer():
-    body = ('<radialGradient id="g" cx=".5" cy="1.1" r=".8"><stop stop-color="#7a1820"/>' f'<stop offset="1" stop-color="{BG}"/></radialGradient>'
-            f'<rect x=".5" y=".5" width="879" height="179" rx="16" fill="url(#g)" stroke="{LINE}"/>')
-    body += text(440, 88, "Eduardo Marinho", 52, GOLD, ITALIC, extra='text-anchor="middle"')
-    body += text(440, 128, "Open to conversations about technology in sport.", 23, extra='text-anchor="middle"')
-    save("footer.svg", 880, 180, "Eduardo Marinho. Open to conversations about technology in sport.", body)
+    for name, w, h, size, sub in [("footer.svg", W, 190, 56, 20), ("footer-m.svg", M, 160, 44, 17)]:
+        body = (f'<radialGradient id="g" cx=".5" cy="1.1" r=".8"><stop stop-color="#7a1820"/><stop offset="1" stop-color="{BG}"/></radialGradient>'
+                f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g)" stroke="{LINE}"/>')
+        body += text(w/2, h/2+4, "Eduardo Marinho", size, GOLD, ITALIC, extra='text-anchor="middle" letter-spacing="-.8"')
+        body += text(w/2, h/2+44, "Open to conversations about technology in sport.", sub, extra='text-anchor="middle"')
+        save(name, w, h, "Eduardo Marinho. Open to conversations about technology in sport.", body)
 
 def get(path, payload=None):
     req = urllib.request.Request("https://api.github.com/" + path, json.dumps(payload).encode() if payload else None,
@@ -147,45 +166,59 @@ def activity():
         run = run + 1 if i and d - active[i-1] == dt.timedelta(1) else 1
         streak = max(streak, run)
     nums = [(totals["commit"], "commits in a year"), (totals["pr"], "pull requests"), (len(repos), "public projects"), (streak, "days, best streak")]
-    body = panel(880, 150) + f'<path d="M220 34V116M440 34V116M660 34V116" stroke="{LINE}"/>'
-    for i, (n, label) in enumerate(nums):
-        body += text(110+i*220, 82, str(n), 58, GOLD if i == 0 else TXT, SERIF, extra='text-anchor="middle"')
-        body += text(110+i*220, 116, label, 21, MUTED, extra='text-anchor="middle"')
-    save("stats.svg", 880, 150, "Public activity, last 12 months: " + ", ".join(f"{n} {l}" for n, l in nums), body)
+    title = "Public activity, last 12 months: " + ", ".join(f"{n} {l}" for n, l in nums)
+    def stat(cx, y, i):
+        n, label = nums[i]
+        return (text(cx, y, str(n), 56, GOLD if i == 0 else TXT, SERIF, extra='text-anchor="middle"')
+                + text(cx, y+34, label, 18, MUTED, extra='text-anchor="middle"'))
+    body = panel(W, 160) + f'<path d="M220.5 40V120M440.5 40V120M660.5 40V120" stroke="{LINE}"/>'
+    save("stats.svg", W, 160, title, body + "".join(stat(110+i*220, 84, i) for i in range(4)))
+    body = panel(M, 270) + f'<path d="M215.5 28V242M24 135.5H406" stroke="{LINE}"/>'
+    save("stats-m.svg", M, 270, title, body + "".join(stat(107.5+i%2*215, 72+i//2*134, i) for i in range(4)))
 
     top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
     total = sum(langs.values()) or 1
     shades = [GOLD, RED, TXT, EMBER, "#8a6a35"]
-    body = panel(880, 170) + text(40, 50, "Languages in public projects", 24, font=SERIF) + '<clipPath id="c"><rect x="40" y="72" width="800" height="16" rx="8"/></clipPath>'
-    body += f'<g clip-path="url(#c)"><rect x="40" y="72" width="800" height="16" fill="{LINE}"/>'
-    x = 40
-    for (n, s), c in zip(top, shades):
-        body += f'<rect x="{x:.1f}" y="72" width="{max(2, 800*s/total-2):.1f}" height="16" fill="{c}"/>'; x += 800*s/total
-    body += '</g>'
+    title = "Languages in public projects, notebooks excluded: " + ", ".join(f"{n} {s/total:.0%}" for n, s in top)
+    def bar(x, y, width):
+        out = f'<clipPath id="c"><rect x="{x}" y="{y}" width="{width}" height="14" rx="7"/></clipPath><g clip-path="url(#c)"><rect x="{x}" y="{y}" width="{width}" height="14" fill="{LINE}"/>'
+        for (n, s), c in zip(top, shades):
+            out += f'<rect x="{x:.1f}" y="{y}" width="{max(2, width*s/total-2):.1f}" height="14" fill="{c}"/>'; x += width*s/total
+        return out + '</g>'
+    pct = lambda s: f"{s/total:.0%}" if s/total >= .01 else "<1%"
+    body = panel(W, 186) + text(PAD, 56, "Languages in public projects", 24, font=SERIF) + bar(PAD, 80, W-2*PAD)
     for i, ((n, s), c) in enumerate(zip(top, shades)):
-        body += f'<circle cx="{47+i*162}" cy="125" r="6" fill="{c}"/>' + text(61+i*162, 131, n, 20) + text(61+i*162, 154, f"{s/total:.0%}" if s/total >= .01 else "<1%", 18, MUTED)
-    save("langs.svg", 880, 170, "Languages in public projects, notebooks excluded: " + ", ".join(f"{n} {s/total:.0%}" for n, s in top), body)
+        x = PAD + i*165
+        body += f'<circle cx="{x+6}" cy="125" r="6" fill="{c}"/>' + text(x+22, 131, n, 18) + text(x+22, 154, pct(s), 16, MUTED)
+    save("langs.svg", W, 186, title, body)
+    h = 112 + 32*len(top)
+    body = panel(M, h) + text(24, 48, "Languages in public projects", 24, font=SERIF) + bar(24, 70, M-48)
+    for i, ((n, s), c) in enumerate(zip(top, shades)):
+        y = 120 + i*32
+        body += f'<circle cx="30" cy="{y-6}" r="6" fill="{c}"/>' + text(48, y, n, 18) + text(M-24, y, pct(s), 17, MUTED, extra='text-anchor="end"')
+    save("langs-m.svg", M, h, title, body)
 
     peak = max(days.values(), default=1)
-    body = panel(880, 350) + text(40, 50, "Commits, pull requests and issues, day by day", 24, font=SERIF)
-    cells = sorted((w+d, w, d) for w in range(53) for d in range(7) if start + dt.timedelta(w*7+d) <= today)
-    for _, w, d in cells:
-        c = days.get(start + dt.timedelta(w*7+d), 0)
-        x, y = 110 + w*13 - d*9, 90 + w*3.2 + d*9
-        level = (c/peak)**.5
-        hh = 3 + level*55 if c else 2
-        col = LINE if not c else RED if level < .45 else EMBER if level < .75 else GOLD
-        body += (f'<path d="M{x-6} {y-hh:.1f}v{hh:.1f}l6 3v{-hh:.1f}z" fill="{col}" opacity=".6"/><path d="M{x} {y+3-hh:.1f}v{hh:.1f}l6-3v{-hh:.1f}z" fill="{col}" opacity=".35"/>'
-                 f'<path d="M{x-6} {y-hh:.1f}l6-3 6 3-6 3z" fill="{col}"/>')
-    save("heatmap-3d.svg", 880, 350, "Public commits, pull requests and issues over the last year in 3D", body)
+    def heatmap(name, w, h, weeks, heading, tx, ty, x0, y0):
+        body = panel(w, h) + text(tx, ty, heading, 24, font=SERIF)
+        cells = sorted((k+d, k, d) for k in range(weeks) for d in range(7) if start + dt.timedelta((53-weeks+k)*7+d) <= today)
+        for _, k, d in cells:
+            c = days.get(start + dt.timedelta((53-weeks+k)*7+d), 0)
+            x, y = x0 + k*14 - d*8, y0 + k*2.2 + d*9
+            level = (c/peak)**.5
+            hh = 3 + level*58 if c else 2
+            col = LINE if not c else RED if level < .45 else EMBER if level < .75 else GOLD
+            body += (f'<path d="M{x-6} {y-hh:.1f}v{hh:.1f}l6 3v{-hh:.1f}z" fill="{col}" opacity=".6"/><path d="M{x} {y+3-hh:.1f}v{hh:.1f}l6-3v{-hh:.1f}z" fill="{col}" opacity=".35"/>'
+                     f'<path d="M{x-6} {y-hh:.1f}l6-3 6 3-6 3z" fill="{col}"/>')
+        save(name, w, h, "Public commits, pull requests and issues, day by day in 3D", body)
+    heatmap("heatmap-3d.svg", W, 330, 53, "Commits, pull requests and issues, day by day", PAD, 56, 100, 122)
+    heatmap("heatmap-3d-m.svg", M, 264, 24, "Day by day, last 24 weeks", 24, 48, 78, 122)
 
 header(); footer()
-for slug, label in [("linkedin", "LinkedIn"), ("instagram", "Instagram"), ("demo", "TaticAnalytics demo")]:
-    link(slug, label)
-for n, (slug, name, line) in enumerate([("about", "About", "Where technology meets sport"), ("work", "Selected work", "Four projects, end to end"),
-                                        ("toolkit", "Toolkit", "What I build with"), ("log", "Commit log", "The last twelve months"),
-                                        ("connect", "Connect", "Let’s talk")], 1):
-    chapter(n, slug, name, line)
+for slug, label, w in [("linkedin", "LinkedIn", 128), ("instagram", "Instagram", 128), ("demo", "TaticAnalytics demo", 204)]:
+    link(slug, label, w)
+for n, (slug, name) in enumerate([("about", "About"), ("work", "Selected work"), ("toolkit", "Toolkit"), ("log", "Commit log"), ("connect", "Connect")], 1):
+    chapter(n, slug, name)
 project("tatic", "TaticAnalytics", "Public", "Windows desktop app for football tracking data: distance, top speed, heatmaps and estimated possession.",
         ["BoT-SORT tracking with a dedicated ball detector", "Camera calibration onto a 105 x 68 m pitch",
          "Spring Boot REST API, versioned JSON contract", "Maven tests on every pull request"], ["Java", "JavaFX", "Spring Boot", "Python"], art_tatic())
