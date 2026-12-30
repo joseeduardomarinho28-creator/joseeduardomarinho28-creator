@@ -149,6 +149,17 @@ def get(path, payload=None):
                                  {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "User-Agent": "profile-gen"})
     return json.load(urllib.request.urlopen(req, timeout=30))
 
+def data_icons():
+    """Tiles matching skillicons.dev (48 px, 8 px gap) for data tools it lacks or shows with tiny lettering."""
+    bar = lambda x, y, w, h, c, rx=0: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{c}"/>'
+    tiles = [
+        '<ellipse cx="16" cy="29" rx="7.5" ry="8.5" transform="rotate(-35 16 29)" fill="#3499cd"/><ellipse cx="30" cy="22" rx="11" ry="13" transform="rotate(38 30 22)" fill="#f89939"/>',
+        bar(12, 14, 5, 26, "#fff") + bar(31, 8, 5, 26, "#fff") + bar(21.5, 7, 5, 7, "#fff") + bar(21.5, 17, 5, 5, "#ffca00") + bar(21.5, 25, 5, 5, "#e70488") + bar(21.5, 33, 5, 7, "#fff"),
+        '<path d="M10 19.5C15 9.5 33 9.5 38 19.5C31 15.5 17 15.5 10 19.5ZM10 28.5C15 38.5 33 38.5 38 28.5C31 32.5 17 32.5 10 28.5Z" fill="#f37726"/><circle cx="36" cy="9" r="2.6" fill="#b8b8b8"/><circle cx="12" cy="39" r="3" fill="#b8b8b8"/><circle cx="11.5" cy="11" r="1.9" fill="#b8b8b8"/>',
+        bar(10, 25, 8, 14, "#f7d774", 2) + bar(20, 17, 8, 22, "#f2c811", 2) + bar(30, 9, 8, 30, "#d9a300", 2)]
+    save("tools-data.svg", 216, 48, "scikit-learn, pandas, Jupyter and Power BI",
+         "".join(f'<g transform="translate({i*56} 0)"><rect width="48" height="48" rx="11" fill="#242938"/>{t}</g>' for i, t in enumerate(tiles)))
+
 def month(iso):
     return dt.date.fromisoformat(iso[:10]).strftime("%b ’%y")
 
@@ -187,8 +198,8 @@ def activity():
     save("stats-m.svg", M, 250, title, body + "".join(stat(107.5+i%2*215, 68+i//2*122, i, 50, 14) for i in range(4)))
 
     row = [(total, "contributions"), (sum(1 for _, c in days if c), "active days"), (f"{streak} days", "longest streak"), (f"{busiest:%b} {busiest.day} · {peak}", "busiest day")]
-    def calendar(name, w, h, shown, x0, y0, pitch, places, num, lab, start, foot):
-        body = panel(w, h)
+    def calendar(name, w, h, shown, x0, y0, pitch, places, num, lab, start, foot, caption=""):
+        body = panel(w, h) + (caps(x0, y0-14, caption, lab, GOLD) if caption else "")
         for i, ((n, label), (x, y)) in enumerate(zip(row, places)):
             body += text(x, y, str(n), num, GOLD if i == 0 else TXT, SERIF) + caps(x, y+24, label, lab)
         for k, week in enumerate(weeks[-shown:]):
@@ -200,7 +211,7 @@ def activity():
         body += text(x0, y, start, foot*.72, MUTED) + text(x0+len(weeks[-shown:])*pitch-3, y, "Today", foot*.72, MUTED, extra='text-anchor="end"')
         save(name, w, h, "Contribution calendar. " + ", ".join(f"{label}: {n}" for n, label in row), body)
     calendar("commits.svg", W, 280, 53, 40, 116, 15.15, [(40, 58), (252, 58), (442, 58), (652, 58)], 30, 12, "12 months ago", 21)
-    calendar("commits-m.svg", M, 352, 26, 24, 190, 14.8, [(24, 56), (228, 56), (24, 134), (228, 134)], 32, 13.5, "26 weeks ago", 25)
+    calendar("commits-m.svg", M, 380, 26, 24, 218, 14.8, [(24, 56), (228, 56), (24, 134), (228, 134)], 32, 13.5, "26 weeks ago", 25, "Last 26 weeks")
 
 PROJECTS = [  # repository, slug, name, status, description, stack, cover
     ("TaticAnalytics", "tatic", "TaticAnalytics", "Public", "Windows desktop app for football tracking data: distance, top speed, heatmaps and estimated possession.",
@@ -213,7 +224,7 @@ PROJECTS = [  # repository, slug, name, status, description, stack, cover
      ["HTML", "CSS", "JavaScript"], art_web()),
 ]
 
-header(); footer()
+header(); footer(); data_icons()
 badge("linkedin", "LinkedIn", "Eduardo Marinho"); badge("instagram", "Instagram", "_eeduardosilvaa"); badge("demo", "Demo", "TaticAnalytics")
 for n, (slug, name, line) in enumerate([("about", "About", "Hello, I’m Eduardo."), ("work", "Selected work", "Where technology meets sport."), ("toolkit", "Toolkit", "What I build with."),
                                         ("log", "Commit log", "The last twelve months."), ("connect", "Connect", "Let’s talk tech and sport.")], 1):
